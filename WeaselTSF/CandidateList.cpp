@@ -306,6 +306,8 @@ void CCandidateList::StartUI() {
                               bool* const next, bool* const scroll_next) {
       _tsf->HandleUICallback(sel, hov, next, scroll_next);
     });
+  if (!_ui->asyncRefreshCallback())
+    _ui->SetAsyncRefreshCallback([this]() { _tsf->HandleAsyncRefresh(); });
   if (FAILED(pUIElementMgr->BeginUIElement(this, &_pbShow, &uiid)))
     return;
   _uiStarted = true;
@@ -455,4 +457,13 @@ void WeaselTSF::HandleUICallback(size_t* const sel,
     _HandleMouseHoverEvent(*hov);
   else if (next || scroll_next)
     _HandleMousePageEvent(next, scroll_next);
+}
+
+void WeaselTSF::HandleAsyncRefresh() {
+  if (!_IsComposing() || !_pEditSessionContext)
+    return;
+  if (!_EnsureServerConnected())
+    return;
+  m_client.ProcessKeyEvent(weasel::KeyEvent(ibus::F24, 0));
+  _UpdateComposition(_pEditSessionContext);
 }

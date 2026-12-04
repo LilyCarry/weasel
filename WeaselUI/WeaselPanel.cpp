@@ -88,7 +88,9 @@ WeaselPanel::WeaselPanel(UI& ui)
       m_ostyle(ui.ostyle()),
       m_candidateCount(0),
       m_lastCandidateCount(0),
-      hide_candidates(false) {
+      hide_candidates(false),
+      m_asyncRefreshCallback(ui.asyncRefreshCallback()),
+      m_asyncRefreshMsg(::RegisterWindowMessageW(L"WeaselAsyncRefresh")) {
   // Prepare shared graphics resources early to reduce first paint latency.
   m_pD2D = std::make_shared<D2D>(m_style);
   auto hInstance = GetModuleHandle(nullptr);
@@ -414,6 +416,9 @@ BOOL WeaselPanel::Create(HWND parent, bool preview_mode) {
       ex_style, L"WeaselPanel", L"WeaselPanel", WS_POPUP | WS_CLIPSIBLINGS,
       CW_USEDEFAULT, CW_USEDEFAULT, 10, 10, parent, nullptr, hInstance, this);
   if (m_hWnd) {
+    if (m_asyncRefreshMsg)
+      ::ChangeWindowMessageFilterEx(m_hWnd, m_asyncRefreshMsg, MSGFLT_ALLOW,
+                                    nullptr);
     if (!m_pD2D) {
       DEBUG << "m_style.font_face: " << m_style.font_face;
       m_pD2D = std::make_shared<D2D>(m_style);
@@ -1224,6 +1229,11 @@ LRESULT WeaselPanel::MsgHandler(HWND hwnd,
                                 UINT uMsg,
                                 WPARAM wParam,
                                 LPARAM lParam) {
+  if (m_asyncRefreshMsg && uMsg == m_asyncRefreshMsg) {
+    if (m_asyncRefreshCallback)
+      m_asyncRefreshCallback();
+    return 0;
+  }
   switch (uMsg) {
     case WM_WEASEL_REFRESH:
       m_refreshPending = false;

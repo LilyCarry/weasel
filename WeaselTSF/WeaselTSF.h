@@ -156,6 +156,7 @@ class WeaselTSF : public ITfTextInputProcessorEx,
                         size_t* const hov,
                         bool* const next,
                         bool* const scroll_next);
+  void HandleAsyncRefresh();
 
  private:
   /* ui callback functions private */
