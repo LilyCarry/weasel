@@ -16,6 +16,7 @@ using the = std::unique_ptr<T>;
 typedef std::function<
     void(size_t* const, size_t* const, bool* const, bool* const)>
     UICallbackFunc;
+typedef std::function<void()> AsyncRefreshCallbackFunc;
 
 enum ClientCapabilities {
   INLINE_PREEDIT_CAPABLE = 1,
@@ -53,6 +54,12 @@ class UI {
   // compatibility shim for existing call sites
   void SetUICallBack(const UICallbackFunc& func) { _uiCallback = func; }
   void SetCallback(const UICallbackFunc& func) { _uiCallback = func; }
+  AsyncRefreshCallbackFunc& asyncRefreshCallback() {
+    return _asyncRefreshCallback;
+  }
+  void SetAsyncRefreshCallback(const AsyncRefreshCallbackFunc& func) {
+    _asyncRefreshCallback = func;
+  }
   bool& InServer() { return in_server_; }
   HWND hwnd();
 
@@ -64,5 +71,6 @@ class UI {
   UIStyle ostyle_;
   bool in_server_;
   UICallbackFunc _uiCallback;
+  AsyncRefreshCallbackFunc _asyncRefreshCallback;
 };
 }  // namespace weasel

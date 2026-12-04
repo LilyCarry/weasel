@@ -131,6 +131,8 @@ class WeaselPanel {
   int m_lastWindowHeight = -1;
   unsigned m_layoutGeneration = 0;
   bool m_refreshPending = false;
+  AsyncRefreshCallbackFunc& m_asyncRefreshCallback;
+  UINT m_asyncRefreshMsg = 0;
 
  public:
   void ShowWithTimeout(size_t millisec);
